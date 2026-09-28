@@ -11,3 +11,12 @@ Route::get('/', function () {
 Route::get('/admin/financial-report/print', [FinancialReportPrintController::class, 'print'])
     ->name('financial-report.print')
     ->middleware(['web', 'auth']);
+
+// Fallback route for storage files (ensures images always load even on servers where symlink is broken/missing)
+Route::get('/storage/{path}', function (string $path) {
+    if (!\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+        abort(404);
+    }
+    return \Illuminate\Support\Facades\Storage::disk('public')->response($path);
+})->where('path', '.*');
+
