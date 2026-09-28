@@ -9,20 +9,21 @@ class DoctorProfileSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::first();
-        if (!$user) {
+        $users = User::all();
+        if ($users->isEmpty()) {
             return;
         }
 
-        $user->update([
-            'name' => 'أ/ شيماء سليم',
-            'title' => 'كاتبة ومعالجة نفسية',
-            'specialty' => 'متخصصة في الصحة النفسية وتعديل السلوك',
-            'academic_degree' => 'خريجة كلية الآداب - قسم علم النفس',
-            'experience_years' => 5,
-            'doctor_quote' => 'نؤمن بأن كل إنسان يمتلك القدرة على التعافي والتجاوز عندما تتوافر له البيئة الآمنة، والأدوات العلمية الدقيقة لفهم أفكاره ومشاعره دون خوف أو خجل.',
-            'bio' => 'خريجة كلية الآداب قسم علم النفس، بخبرة تمتد لأكثر من خمس سنوات في مجال العلاج النفسي، والدعم الإكلينيكي والاستشارات الفردية والأسرية.',
-            'avatar_url' => 'doctor/avatars/doctor-shaimaa.jpg',
+        foreach ($users as $user) {
+            $user->update([
+                'name' => $user->name ?: 'أ/ شيماء سليم',
+                'title' => $user->title ?: 'كاتبة ومعالجة نفسية',
+                'specialty' => $user->specialty ?: 'متخصصة في الصحة النفسية وتعديل السلوك',
+                'academic_degree' => $user->academic_degree ?: 'خريجة كلية الآداب - قسم علم النفس',
+                'experience_years' => $user->experience_years ?: 5,
+                'doctor_quote' => $user->doctor_quote ?: 'نؤمن بأن كل إنسان يمتلك القدرة على التعافي والتجاوز عندما تتوافر له البيئة الآمنة، والأدوات العلمية الدقيقة لفهم أفكاره ومشاعره دون خوف أو خجل.',
+                'bio' => $user->bio ?: 'خريجة كلية الآداب قسم علم النفس، بخبرة تمتد لأكثر من خمس سنوات في مجال العلاج النفسي، والدعم الإكلينيكي والاستشارات الفردية والأسرية.',
+                'avatar_url' => $user->avatar_url ?: 'doctor/avatars/doctor-shaimaa.jpg',
             'modalities' => [
                 [
                     'title' => 'CBT العلاج المعرفي السلوكي',
@@ -70,5 +71,6 @@ class DoctorProfileSeeder extends Seeder
                 ],
             ],
         ]);
+        }
     }
 }
