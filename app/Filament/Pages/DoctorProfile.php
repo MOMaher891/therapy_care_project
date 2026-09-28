@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -18,7 +19,6 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class DoctorProfile extends Page implements HasForms
 {
@@ -47,6 +47,11 @@ class DoctorProfile extends Page implements HasForms
             'name' => $user->name,
             'title' => $user->title,
             'specialty' => $user->specialty,
+            'academic_degree' => $user->academic_degree ?? 'خريجة كلية الآداب - قسم علم النفس',
+            'experience_years' => $user->experience_years ?? 5,
+            'doctor_quote' => $user->doctor_quote,
+            'modalities' => $user->modalities ?? [],
+            'books' => $user->books ?? [],
             'bio' => $user->bio,
             'email' => $user->email,
             'phone' => $user->phone,
@@ -67,35 +72,157 @@ class DoctorProfile extends Page implements HasForms
             ->schema([
                 Tabs::make('DoctorProfileTabs')
                     ->tabs([
-                        Tab::make('البيانات المهنية والشخصية')
+                        Tab::make('البيانات المهنية والنبذة')
                             ->icon('heroicon-o-user')
                             ->schema([
                                 Grid::make(2)->schema([
                                     TextInput::make('name')
-                                        ->label('الاسم الكامل للطبيب')
-                                        ->placeholder('د. محمد أحمد')
+                                        ->label('الاسم الكامل للمعالجة / الطبيب')
+                                        ->placeholder('أ/ شيماء سليم')
                                         ->required()
                                         ->maxLength(255)
                                         ->prefixIcon('heroicon-o-user'),
 
                                     TextInput::make('title')
-                                        ->label('اللقب والدرجة العلمية')
-                                        ->placeholder('استشاري الطب النفسي وعلاج الإدمان')
+                                        ->label('المسمى المهني')
+                                        ->placeholder('كاتبة ومعالجة نفسية')
+                                        ->maxLength(255)
+                                        ->prefixIcon('heroicon-o-identification'),
+
+                                    TextInput::make('academic_degree')
+                                        ->label('المؤهل الأكاديمي')
+                                        ->placeholder('خريجة كلية الآداب - قسم علم النفس')
                                         ->maxLength(255)
                                         ->prefixIcon('heroicon-o-academic-cap'),
 
+                                    TextInput::make('experience_years')
+                                        ->label('عدد سنوات الخبرة')
+                                        ->numeric()
+                                        ->minValue(0)
+                                        ->suffix('سنوات')
+                                        ->prefixIcon('heroicon-o-clock'),
+
                                     TextInput::make('specialty')
-                                        ->label('التخصص الدقيق')
-                                        ->placeholder('العلاج النفسي، القلق، الاكتئاب، والاستشارات الأسرية')
+                                        ->label('التخصص الدقيق والاهتمامات')
+                                        ->placeholder('متخصصة في الصحة النفسية وتعديل السلوك والعلاقات')
                                         ->columnSpanFull()
                                         ->prefixIcon('heroicon-o-sparkles'),
 
+                                    Textarea::make('doctor_quote')
+                                        ->label('المقولة أو الرؤية العلاجية')
+                                        ->placeholder('اكتب رسالة ملهمة أو رؤيتك العلاجية التي تظهر في الصفحة الرئيسية...')
+                                        ->rows(2)
+                                        ->columnSpanFull(),
+
                                     Textarea::make('bio')
-                                        ->label('النبذة التعريفية (Bio)')
-                                        ->placeholder('اكتب نبذة مختصرة تظهر للمرضى في صفحة الحجز والتعريف بالطبيب...')
-                                        ->rows(4)
+                                        ->label('النبذة التعريفية الموسعة (Bio)')
+                                        ->placeholder('اكتب نبذة تعريفية كاملة عن مسيرتك وخبراتك...')
+                                        ->rows(3)
                                         ->columnSpanFull(),
                                 ]),
+                            ]),
+
+                        Tab::make('المدارس العلاجية والكورسات')
+                            ->icon('heroicon-o-academic-cap')
+                            ->schema([
+                                Section::make('المدارس العلاجية والكورسات المعتمدة')
+                                    ->description('يمكنك إضافة وتعديل وحذف المدارس والأساليب العلاجية التي تظهر في الصفحة الرئيسية.')
+                                    ->schema([
+                                        Repeater::make('modalities')
+                                            ->label('قائمة المدارس العلاجية')
+                                            ->schema([
+                                                Grid::make(3)->schema([
+                                                    TextInput::make('title')
+                                                        ->label('اسم المدرسة / المنهج العلاجي')
+                                                        ->placeholder('مثال: CBT العلاج المعرفي السلوكي')
+                                                        ->required()
+                                                        ->columnSpan(2),
+
+                                                    TextInput::make('icon')
+                                                        ->label('الأيقونة / الرمز')
+                                                        ->placeholder('🧠 أو 🤍 أو 👁️')
+                                                        ->default('🧠')
+                                                        ->columnSpan(1),
+
+                                                    TextInput::make('category')
+                                                        ->label('التصنيف / المجال')
+                                                        ->placeholder('مثال: علاج وتعديل الأفكار')
+                                                        ->columnSpan(3),
+
+                                                    Textarea::make('description')
+                                                        ->label('شرح مختصر للمنهج وأثره')
+                                                        ->placeholder('تعديل الأفكار التلقائية غير المتزنة وعلاج القلق...')
+                                                        ->rows(2)
+                                                        ->columnSpan(3)
+                                                        ->required(),
+                                                ]),
+                                            ])
+                                            ->addActionLabel('إضافة مدرسة علاجية جديدة +')
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'مدرسة علاجية جديدة')
+                                            ->defaultItems(3)
+                                            ->reorderableWithButtons()
+                                            ->columnSpanFull(),
+                                    ]),
+                            ]),
+
+                        Tab::make('المؤلفات والكتب')
+                            ->icon('heroicon-o-book-open')
+                            ->schema([
+                                Section::make('إصدارات ومؤلفات المعالجة')
+                                    ->description('تحكم في الكتب والروايات المعروضة في قسم المؤلفات بالصفحة الرئيسية.')
+                                    ->schema([
+                                        Repeater::make('books')
+                                            ->label('قائمة الكتب والروايات')
+                                            ->schema([
+                                                Grid::make(2)->schema([
+                                                    TextInput::make('title')
+                                                        ->label('عنوان الكتاب / الرواية')
+                                                        ->placeholder('مثال: كتاب «هِيَ مِن هُو»')
+                                                        ->required()
+                                                        ->columnSpan(1),
+
+                                                    TextInput::make('subtitle')
+                                                        ->label('العنوان الفرعي / الفكرة')
+                                                        ->placeholder('مثال: توازن الأدوار • سر العلاقة الناجحة')
+                                                        ->columnSpan(1),
+
+                                                    TextInput::make('publisher')
+                                                        ->label('دار النشر والتوزيع')
+                                                        ->placeholder('دار ليان للنشر والتوزيع')
+                                                        ->default('دار ليان للنشر والتوزيع')
+                                                        ->columnSpan(1),
+
+                                                    TextInput::make('availability')
+                                                        ->label('حالة التوفر')
+                                                        ->placeholder('متاح ورقي ورقمي')
+                                                        ->default('متاح ورقي ورقمي')
+                                                        ->columnSpan(1),
+
+                                                    FileUpload::make('cover_image')
+                                                        ->label('صورة غلاف الكتاب')
+                                                        ->disk('public')
+                                                        ->directory('books/covers')
+                                                        ->image()
+                                                        ->imageEditor()
+                                                        ->maxSize(3072)
+                                                        ->columnSpan(2),
+
+                                                    Textarea::make('description')
+                                                        ->label('نبذة عن الكتاب / الرواية')
+                                                        ->placeholder('اكتب ملخصاً أو نبذة عن محتوى الكتاب...')
+                                                        ->rows(3)
+                                                        ->columnSpan(2)
+                                                        ->required(),
+                                                ]),
+                                            ])
+                                            ->addActionLabel('إضافة كتاب جديد +')
+                                            ->collapsible()
+                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'كتاب جديد')
+                                            ->defaultItems(3)
+                                            ->reorderableWithButtons()
+                                            ->columnSpanFull(),
+                                    ]),
                             ]),
 
                         Tab::make('الصور والتوقيع الرقمي')
@@ -103,17 +230,17 @@ class DoctorProfile extends Page implements HasForms
                             ->schema([
                                 Grid::make(2)->schema([
                                     Section::make('الصورة الشخصية (Avatar)')
-                                        ->description('تظهر في القائمة العلوية وبوابة الحجز')
+                                        ->description('تظهر في الصفحة الرئيسية والقائمة العلوية وبوابة الحجز')
                                         ->schema([
                                             FileUpload::make('avatar_url')
-                                                ->label('صورة الطبيب')
+                                                ->label('صورة الطبيب / المعالجة')
                                                 ->avatar()
                                                 ->disk('public')
                                                 ->directory('doctor/avatars')
                                                 ->image()
                                                 ->imageEditor()
                                                 ->circleCropper()
-                                                ->maxSize(2048)
+                                                ->maxSize(4096)
                                                 ->alignCenter(),
                                         ])->columnSpan(1),
 
@@ -259,6 +386,11 @@ class DoctorProfile extends Page implements HasForms
         $user->name = $state['name'];
         $user->title = $state['title'] ?? null;
         $user->specialty = $state['specialty'] ?? null;
+        $user->academic_degree = $state['academic_degree'] ?? null;
+        $user->experience_years = $state['experience_years'] ?? 5;
+        $user->doctor_quote = $state['doctor_quote'] ?? null;
+        $user->modalities = $state['modalities'] ?? [];
+        $user->books = $state['books'] ?? [];
         $user->bio = $state['bio'] ?? null;
         $user->email = $state['email'];
         $user->phone = $state['phone'] ?? null;

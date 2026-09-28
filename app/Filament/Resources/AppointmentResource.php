@@ -59,7 +59,7 @@ class AppointmentResource extends Resource
                             ->searchable()
                             ->preload()
                             ->live()
-                            ->afterStateUpdated(function ($state, \Filament\Forms\Set $set, \Filament\Forms\Get $get) {
+                            ->afterStateUpdated(function ($state, $set, $get) {
                                 if ($state) {
                                     $plan = \App\Models\SessionPlan::find($state);
                                     if ($plan) {
@@ -89,7 +89,7 @@ class AppointmentResource extends Resource
                             ->required()
                             ->seconds(false)
                             ->live()
-                            ->afterStateUpdated(function ($state, \Filament\Forms\Set $set, \Filament\Forms\Get $get) {
+                            ->afterStateUpdated(function ($state, $set, $get) {
                                 $planId = $get('session_plan_id');
                                 if ($state && $planId) {
                                     $plan = \App\Models\SessionPlan::find($planId);

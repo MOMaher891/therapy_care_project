@@ -26,6 +26,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'name',
         'title',
         'specialty',
+        'academic_degree',
+        'experience_years',
+        'doctor_quote',
+        'modalities',
+        'books',
         'bio',
         'email',
         'phone',
@@ -63,6 +68,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'session_price' => 'decimal:2',
+            'experience_years' => 'integer',
+            'modalities' => 'array',
+            'books' => 'array',
         ];
     }
 
