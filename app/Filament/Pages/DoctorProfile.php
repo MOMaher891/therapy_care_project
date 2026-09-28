@@ -126,7 +126,7 @@ class DoctorProfile extends Page implements HasForms
                                 Grid::make(2)->schema([
                                     TextInput::make('name')
                                         ->label('الاسم الكامل للمعالجة / الطبيب')
-                                        ->placeholder('أ/ شيماء سليم')
+                                        ->placeholder('د/ شيماء سليم')
                                         ->required()
                                         ->maxLength(255)
                                         ->prefixIcon('heroicon-o-user'),
@@ -152,7 +152,7 @@ class DoctorProfile extends Page implements HasForms
 
                                     TextInput::make('specialty')
                                         ->label('التخصص الدقيق والاهتمامات')
-                                        ->placeholder('متخصصة في الصحة النفسية وتعديل السلوك والعلاقات')
+                                        ->placeholder('متخصصة في علاج الاضطرابات النفسية وصدمات التعلق والطفولة والاستشارات الأسرية والزواجية')
                                         ->columnSpanFull()
                                         ->prefixIcon('heroicon-o-sparkles'),
 
@@ -164,20 +164,20 @@ class DoctorProfile extends Page implements HasForms
 
                                     Textarea::make('bio')
                                         ->label('النبذة التعريفية الموسعة (Bio)')
-                                        ->placeholder('اكتب نبذة تعريفية كاملة عن مسيرتك وخبراتك...')
+                                        ->placeholder('معالجة نفسية خبرة خمس سنوات في مجال العلاج النفسي لعلاج الاضطرابات النفسية مثل القلق والاكتئاب واضطراب البوردرلاين واضطراب كرب ما بعد الصدمة (PTSD)...')
                                         ->rows(3)
                                         ->columnSpanFull(),
                                 ]),
                             ]),
 
-                        Tab::make('المدارس العلاجية والكورسات')
+                        Tab::make('المدارس والمناهج العلاجية')
                             ->icon('heroicon-o-academic-cap')
                             ->schema([
-                                Section::make('المدارس العلاجية والكورسات المعتمدة')
-                                    ->description('يمكنك إضافة وتعديل وحذف المدارس والأساليب العلاجية التي تظهر في الصفحة الرئيسية.')
+                                Section::make('المدارس والمناهج العلاجية المعتمدة')
+                                    ->description('يمكنك إضافة وتعديل وحذف المدارس والمناهج والأساليب العلاجية التي تظهر في الصفحة الرئيسية.')
                                     ->schema([
                                         Repeater::make('modalities')
-                                            ->label('قائمة المدارس العلاجية')
+                                            ->label('قائمة المدارس والمناهج العلاجية')
                                             ->schema([
                                                 Grid::make(3)->schema([
                                                     TextInput::make('title')
@@ -207,7 +207,7 @@ class DoctorProfile extends Page implements HasForms
                                             ])
                                             ->addActionLabel('إضافة مدرسة علاجية جديدة +')
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'مدرسة علاجية جديدة')
+                                            ->itemLabel(fn(array $state): ?string => $state['title'] ?? 'مدرسة علاجية جديدة')
                                             ->defaultItems(3)
                                             ->reorderableWithButtons()
                                             ->columnSpanFull(),
@@ -266,7 +266,7 @@ class DoctorProfile extends Page implements HasForms
                                             ])
                                             ->addActionLabel('إضافة كتاب جديد +')
                                             ->collapsible()
-                                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? 'كتاب جديد')
+                                            ->itemLabel(fn(array $state): ?string => $state['title'] ?? 'كتاب جديد')
                                             ->defaultItems(3)
                                             ->reorderableWithButtons()
                                             ->columnSpanFull(),
