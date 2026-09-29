@@ -57,6 +57,32 @@
                     },
                 });
             }
+
+            if (document.querySelector('.books-swiper')) {
+                new Swiper('.books-swiper', {
+                    slidesPerView: 1,
+                    spaceBetween: 24,
+                    grabCursor: true,
+                    navigation: {
+                        nextEl: '.books-next',
+                        prevEl: '.books-prev',
+                    },
+                    pagination: {
+                        el: '.books-pagination',
+                        clickable: true,
+                    },
+                    breakpoints: {
+                        640: {
+                            slidesPerView: 2,
+                            spaceBetween: 24,
+                        },
+                        1024: {
+                            slidesPerView: 3,
+                            spaceBetween: 28,
+                        },
+                    },
+                });
+            }
         });
     </script>
 </body>

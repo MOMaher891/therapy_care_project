@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\DoctorAvailabilityResource\Pages;
 use App\Models\DoctorAvailability;
+use App\Models\User;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -11,6 +12,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class DoctorAvailabilityResource extends Resource
 {
@@ -25,6 +27,31 @@ class DoctorAvailabilityResource extends Resource
     protected static ?string $pluralModelLabel = 'مواعيد العمل الأسبوعية (Doctor Availability)';
 
     protected static ?int $navigationSort = 1;
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
 
     public static function form(Schema $schema): Schema
     {

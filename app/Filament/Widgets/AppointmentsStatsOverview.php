@@ -31,7 +31,7 @@ class AppointmentsStatsOverview extends BaseWidget
         $totalPatients = $data['totalPatients'];
         $totalRevenue = $data['totalRevenue'];
 
-        return [
+        $stats = [
             Stat::make('حجوزات اليوم', $todayAppointments)
                 ->description('إجمالي مواعيد اليوم')
                 ->descriptionIcon('heroicon-m-calendar-days')
@@ -55,12 +55,16 @@ class AppointmentsStatsOverview extends BaseWidget
                 ->descriptionIcon('heroicon-m-user-group')
                 ->chart([5, 8, 12, 15, 18, max(1, $totalPatients)])
                 ->color('gray'),
+        ];
 
-            Stat::make('إجمالي المتحصلات', number_format($totalRevenue, 2) . ' ج.م')
+        if (auth()->user()?->hasPermission(\App\Models\User::PERM_FINANCIAL_REPORTS_VIEW)) {
+            $stats[] = Stat::make('إجمالي المتحصلات', number_format($totalRevenue, 2) . ' ج.م')
                 ->description('المدفوعات المحصلة للجلسات')
                 ->descriptionIcon('heroicon-m-banknotes')
                 ->chart([500, 1000, 1500, 1200, 2500, max(500, (int)$totalRevenue)])
-                ->color('success'),
-        ];
+                ->color('success');
+        }
+
+        return $stats;
     }
 }

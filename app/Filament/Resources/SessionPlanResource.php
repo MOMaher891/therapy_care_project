@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SessionPlanResource\Pages;
 use App\Models\SessionPlan;
+use App\Models\User;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -11,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SessionPlanResource extends Resource
 {
@@ -25,6 +27,31 @@ class SessionPlanResource extends Resource
     protected static ?string $pluralModelLabel = 'خطط وأسعار الجلسات (Pricing Plans)';
 
     protected static ?int $navigationSort = 2;
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_SESSION_PLANS_MANAGE) ?? false;
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_SESSION_PLANS_MANAGE) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_SESSION_PLANS_MANAGE) ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_SESSION_PLANS_MANAGE) ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_SESSION_PLANS_MANAGE) ?? false;
+    }
 
     public static function form(Schema $schema): Schema
     {

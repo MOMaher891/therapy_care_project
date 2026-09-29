@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Appointment;
+use App\Models\User;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Tables;
@@ -73,6 +74,7 @@ class LatestAppointmentsWidget extends BaseWidget
 
                 Tables\Columns\TextColumn::make('amount')
                     ->label('المبلغ')
+                    ->visible(fn () => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
                     ->money('EGP')
                     ->placeholder('—'),
             ])
@@ -81,6 +83,7 @@ class LatestAppointmentsWidget extends BaseWidget
                     ->label('تحضير الجلسة والملاحظات')
                     ->icon('heroicon-o-clipboard-document-list')
                     ->color('primary')
+                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
                     ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
                     ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
                     ->modalWidth('3xl')
@@ -97,14 +100,20 @@ class LatestAppointmentsWidget extends BaseWidget
                             ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
                             ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب السابق...')
                             ->rows(3)
+                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
 
                         \Filament\Forms\Components\Textarea::make('notes')
                             ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
                             ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام...')
+                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->rows(4),
                     ])
                     ->action(function (Appointment $record, array $data) {
+                        if (! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false)) {
+                            return;
+                        }
+
                         $record->update([
                             'preparation_notes' => $data['preparation_notes'] ?? null,
                             'notes' => $data['notes'] ?? null,
@@ -120,6 +129,7 @@ class LatestAppointmentsWidget extends BaseWidget
                     ->label('تفاصيل الحجز')
                     ->icon('heroicon-m-pencil-square')
                     ->color('gray')
+                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_EDIT) ?? false)
                     ->url(fn (Appointment $record): string => route('filament.admin.resources.appointments.edit', ['record' => $record])),
             ]);
     }

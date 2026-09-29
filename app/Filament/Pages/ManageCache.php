@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\User;
 use App\Services\CacheManagerService;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -18,6 +19,16 @@ class ManageCache extends Page
     protected static string | \UnitEnum | null $navigationGroup = 'إعدادات الحساب والعيادة';
 
     protected static ?int $navigationSort = 100;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_CACHE_MANAGE) ?? false;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_CACHE_MANAGE) ?? false;
+    }
 
     protected string $view = 'filament.pages.manage-cache';
 
