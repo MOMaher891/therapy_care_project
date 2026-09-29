@@ -34,6 +34,16 @@ class DoctorProfile extends Page implements HasForms
 
     protected static ?int $navigationSort = 99;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_PROFILE_MANAGE) ?? false;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_PROFILE_MANAGE) ?? false;
+    }
+
     protected string $view = 'filament.pages.doctor-profile';
 
     public ?array $data = [];

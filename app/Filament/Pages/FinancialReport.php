@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Appointment;
 use App\Models\SessionPlan;
+use App\Models\User;
 use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -20,6 +21,16 @@ class FinancialReport extends Page
     protected static string | \UnitEnum | null $navigationGroup = 'الإدارة المالية والأسعار';
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false;
+    }
 
     protected string $view = 'filament.pages.financial-report';
 

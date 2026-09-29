@@ -5,12 +5,14 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PatientResource\Pages;
 use App\Filament\Resources\PatientResource\RelationManagers\AppointmentsRelationManager;
 use App\Models\Patient;
+use App\Models\User;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class PatientResource extends Resource
 {
@@ -25,6 +27,26 @@ class PatientResource extends Resource
     protected static ?string $pluralModelLabel = 'المرضى (Patients)';
 
     protected static ?int $navigationSort = 3;
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_PATIENTS_VIEW) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_PATIENTS_MANAGE) ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_PATIENTS_MANAGE) ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->isDoctor();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -64,6 +86,8 @@ class PatientResource extends Resource
                         Forms\Components\Textarea::make('notes')
                             ->label('التاريخ المرضي / ملاحظات (Medical Notes)')
                             ->rows(4)
+                            ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
+                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->columnSpanFull(),
                     ])->columns(2),
             ]);

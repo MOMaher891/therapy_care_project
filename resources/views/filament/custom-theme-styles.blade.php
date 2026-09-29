@@ -152,18 +152,30 @@
     }
 
     /* Dark Table & Grid */
-    html.dark .fi-ta-header-cell {
-        background-color: #0F1A1D !important;
+    html.dark .fi-ta-table thead,
+    html.dark .fi-ta-table thead tr,
+    html.dark .fi-ta-table thead th,
+    html.dark .fi-ta-header-cell,
+    html.dark .fi-ta-actions-header-cell,
+    html.dark .fi-ta-actions-cell,
+    html.dark .fi-ta-selection-cell {
+        background-color: transparent !important;
         color: #94A3B8 !important;
         border-bottom: 1px solid rgba(59, 122, 117, 0.2) !important;
     }
 
     html.dark .fi-ta-row {
         border-bottom: 1px solid rgba(59, 122, 117, 0.12) !important;
+        background-color: transparent !important;
     }
 
-    html.dark .fi-ta-row:hover {
-        background-color: rgba(46, 107, 101, 0.1) !important;
+    html.dark .fi-ta-row td {
+        background-color: transparent !important;
+    }
+
+    html.dark .fi-ta-row:hover,
+    html.dark .fi-ta-row:hover td {
+        background-color: rgba(46, 107, 101, 0.12) !important;
     }
 
     html.dark .fi-ta-content {
@@ -189,20 +201,37 @@
     }
 
     /* Dark Form Inputs & Selects */
-    html.dark input,
-    html.dark select,
-    html.dark textarea,
     html.dark .fi-input-wrp {
         background-color: #15252A !important;
-        border-color: rgba(59, 122, 117, 0.3) !important;
+        border: 1px solid rgba(59, 122, 117, 0.3) !important;
+        border-radius: 0.75rem !important;
+        overflow: hidden !important;
         color: #F8FAFC !important;
     }
 
-    html.dark input:focus,
-    html.dark select:focus,
-    html.dark textarea:focus {
+    html.dark .fi-input-wrp:focus-within {
         border-color: #34D399 !important;
         box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2) !important;
+    }
+
+    html.dark .fi-input-wrp input,
+    html.dark .fi-input-wrp select,
+    html.dark .fi-input-wrp textarea,
+    html.dark .fi-select-input,
+    html.dark .fi-input {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: #F8FAFC !important;
+    }
+
+    html.dark select:not(.fi-select-input),
+    html.dark input:not(.fi-input),
+    html.dark textarea:not(.fi-input) {
+        background-color: #15252A !important;
+        border: 1px solid rgba(59, 122, 117, 0.3) !important;
+        border-radius: 0.75rem !important;
+        color: #F8FAFC !important;
     }
 
     /* Dark Custom Sub-pages (Financial Report, Manage Cache, Doctor Profile) */
@@ -261,29 +290,28 @@
     }
 
     /* ==========================================================================
-       Tooltip Word-Wrap & Overflow Fix
+       Tooltip Word-Wrap & Clean Styling
        ========================================================================== */
     .tippy-box,
     [data-tippy-root] .tippy-box,
     .fi-tooltip {
         max-width: 320px !important;
         font-family: 'Tajawal', sans-serif !important;
-        font-size: 12px !important;
-        line-height: 1.5 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.3) !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4) !important;
     }
 
     .tippy-content,
     [data-tippy-root] .tippy-content {
-        white-space: pre-wrap !important;
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
-        hyphens: auto !important;
+        white-space: normal !important;
+        word-break: normal !important;
         direction: rtl !important;
         text-align: right !important;
-        padding: 8px 12px !important;
-        line-height: 1.6 !important;
+        padding: 6px 12px !important;
+        line-height: 1.4 !important;
     }
 
     /* ==========================================================================

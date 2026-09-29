@@ -426,70 +426,117 @@
 
     <!-- Published Books Section -->
     <section id="books" class="py-20 bg-sand-50 border-b border-sand-200 relative overflow-hidden">
+        <style>
+            .books-pagination .swiper-pagination-bullet {
+                background: #2E6B65;
+                opacity: 0.25;
+                width: 10px;
+                height: 10px;
+                margin: 0 4px;
+                border-radius: 9999px;
+                transition: all 0.3s ease;
+                display: inline-block;
+                cursor: pointer;
+            }
+            .books-pagination .swiper-pagination-bullet-active {
+                background: #E07A5F;
+                opacity: 1;
+                width: 28px;
+                border-radius: 9999px;
+            }
+        </style>
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Section Header -->
-            <div class="text-center max-w-3xl mx-auto mb-14">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coral-light text-coral-primary font-bold text-xs mb-3 border border-coral-soft">
-                    <span>📚 إصدارات ومؤلفات ورقية</span>
+            <!-- Section Header with Swiper Navigation Arrows -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 mb-12">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coral-light text-coral-primary font-bold text-xs mb-3 border border-coral-soft">
+                        <span>📚 إصدارات ومؤلفات ورقية ورقمية</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-teal-dark tracking-tight">
+                        كتب وروايات المعالجة {{ $doctorName }}
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-muted mt-3 leading-relaxed">
+                        نشرت الكاتبة والمعالجة النفسية {{ $doctorName }} <strong>{{ count($books) }} مؤلفات</strong> تتناول أعماق النفس البشرية، إدارة العلاقات، والتعافي من المخاوف والخذلان العاطفي.
+                    </p>
                 </div>
-                <h2 class="text-3xl sm:text-4xl font-black text-teal-dark tracking-tight">
-                    كتب وروايات المعالجة {{ $doctorName }}
-                </h2>
-                <p class="text-sm sm:text-base text-slate-muted mt-3 leading-relaxed">
-                    نشرت الكاتبة والمعالجة النفسية {{ $doctorName }} <strong>{{ count($books) }} مؤلفات</strong> تتناول أعماق النفس البشرية، إدارة العلاقات، والتعافي من المخاوف والخذلان العاطفي.
-                </p>
+
+                <!-- Swiper Navigation Arrows -->
+                <div class="flex items-center gap-2 self-end sm:self-auto flex-shrink-0">
+                    <button type="button"
+                        class="books-prev w-11 h-11 rounded-2xl bg-white border border-sand-300 text-teal-dark hover:bg-teal-primary hover:text-white shadow-soft flex items-center justify-center transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                        title="السابق">
+                        <svg class="w-5 h-5 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <button type="button"
+                        class="books-next w-11 h-11 rounded-2xl bg-white border border-sand-300 text-teal-dark hover:bg-teal-primary hover:text-white shadow-soft flex items-center justify-center transition-all active:scale-95 cursor-pointer disabled:opacity-40"
+                        title="التالي">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
             </div>
 
-            <!-- Books Grid -->
+            <!-- Books Swiper Carousel -->
             @if(count($books) > 0)
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 mb-12">
-                @foreach($books as $book)
-                @php
-                $cover = $book['cover_image'] ?? '';
-                if ($cover) {
-                if (str_starts_with($cover, 'http://') || str_starts_with($cover, 'https://')) {
-                $coverUrl = $cover;
-                } elseif (str_starts_with($cover, '/') || str_starts_with($cover, 'images/')) {
-                $coverUrl = '/' . ltrim($cover, '/');
-                } else {
-                $coverUrl = '/storage/' . ltrim($cover, '/');
-                }
-                } else {
-                $defaultCovers = [
-                '/images/books/heya-men-howa.jpg',
-                '/images/books/phobia-alalaqat.jpg',
-                '/images/books/imraah-afsadaha-alhub.jpg',
-                ];
-                $coverUrl = $defaultCovers[$loop->index % count($defaultCovers)] ?? '/images/books/heya-men-howa.jpg';
-                }
-                @endphp
-                <div class="bg-white rounded-3xl p-6 border border-sand-200 shadow-soft hover:shadow-hover hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between group">
-                    <div>
-                        <!-- Cover Image with 3D aesthetic frame -->
-                        <div class="relative mb-6 rounded-2xl overflow-hidden bg-sand-100 p-3 flex items-center justify-center border border-sand-200 shadow-inner">
-                            <img src="{{ $coverUrl }}"
-                                alt="{{ $book['title'] ?? 'كتاب' }} - {{ $doctorName }}"
-                                class="w-full max-h-80 sm:max-h-96 object-contain rounded-xl shadow-md group-hover:scale-105 transition-transform duration-300">
-                        </div>
+            <div class="swiper books-swiper !overflow-hidden mb-12">
+                <div class="swiper-wrapper">
+                    @foreach($books as $book)
+                    @php
+                    $cover = $book['cover_image'] ?? '';
+                    if ($cover) {
+                        if (str_starts_with($cover, 'http://') || str_starts_with($cover, 'https://')) {
+                            $coverUrl = $cover;
+                        } elseif (str_starts_with($cover, '/') || str_starts_with($cover, 'images/')) {
+                            $coverUrl = '/' . ltrim($cover, '/');
+                        } else {
+                            $coverUrl = '/storage/' . ltrim($cover, '/');
+                        }
+                    } else {
+                        $defaultCovers = [
+                            '/images/books/heya-men-howa.jpg',
+                            '/images/books/phobia-alalaqat.jpg',
+                            '/images/books/imraah-afsadaha-alhub.jpg',
+                        ];
+                        $coverUrl = $defaultCovers[$loop->index % count($defaultCovers)] ?? '/images/books/heya-men-howa.jpg';
+                    }
+                    @endphp
+                    <div class="swiper-slide !h-auto">
+                        <div class="bg-white rounded-3xl p-6 sm:p-7 border border-sand-200 shadow-soft hover:shadow-hover hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between h-full group">
+                            <div>
+                                <!-- Cover Image with 3D aesthetic frame -->
+                                <div class="relative mb-6 rounded-2xl overflow-hidden bg-sand-100 p-4 flex items-center justify-center border border-sand-200 shadow-inner">
+                                    <img src="{{ $coverUrl }}"
+                                        alt="{{ $book['title'] ?? 'كتاب' }} - {{ $doctorName }}"
+                                        class="w-full max-h-72 sm:max-h-80 object-contain rounded-xl shadow-md group-hover:scale-105 transition-transform duration-300">
+                                </div>
 
-                        <div class="text-right">
-                            @if(!empty($book['subtitle']))
-                            <span class="text-xs font-bold text-coral-primary block mb-1">{{ $book['subtitle'] }}</span>
-                            @endif
-                            <h3 class="text-2xl font-black text-slate-deep mb-2">{{ $book['title'] ?? '' }}</h3>
-                            <p class="text-xs sm:text-sm text-slate-muted leading-relaxed mb-4">
-                                {{ $book['description'] ?? '' }}
-                            </p>
+                                <div class="text-right">
+                                    @if(!empty($book['subtitle']))
+                                    <span class="text-xs font-bold text-coral-primary block mb-1.5">{{ $book['subtitle'] }}</span>
+                                    @endif
+                                    <h3 class="text-xl sm:text-2xl font-black text-slate-deep mb-2.5 leading-snug">{{ $book['title'] ?? '' }}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-muted leading-relaxed mb-4">
+                                        {{ $book['description'] ?? '' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 border-t border-sand-200 flex items-center justify-between text-xs mt-auto">
+                                <span class="font-bold text-teal-dark">{{ $book['publisher'] ?? 'دار ليان للنشر والتوزيع' }}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-slate-deep font-semibold">{{ $book['availability'] ?? 'متاح ورقي ورقمي' }}</span>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="pt-4 border-t border-sand-200 flex items-center justify-between text-xs">
-                        <span class="font-bold text-teal-dark">{{ $book['publisher'] ?? 'دار ليان للنشر والتوزيع' }}</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-slate-deep font-semibold">{{ $book['availability'] ?? 'متاح ورقي ورقمي' }}</span>
-                    </div>
+                    @endforeach
                 </div>
-                @endforeach
+
+                <!-- Swiper Pagination Bullets -->
+                <div class="books-pagination flex justify-center items-center gap-1 mt-8"></div>
             </div>
             @endif
 

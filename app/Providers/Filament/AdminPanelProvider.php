@@ -59,22 +59,31 @@ class AdminPanelProvider extends PanelProvider
             )
             ->userMenuItems([
                 MenuItem::make()
-                    ->label('الملف الشخصي للطبيب')
+                    ->label('حسابي الشخصي')
+                    ->url(fn (): string => \App\Filament\Pages\MyProfile::getUrl())
+                    ->visible(fn (): bool => !(auth()->user()?->isDoctor() ?? false))
+                    ->icon('heroicon-o-user'),
+                MenuItem::make()
+                    ->label('الملف الشخصي العام للطبيب')
                     ->url(fn (): string => DoctorProfile::getUrl())
+                    ->visible(fn (): bool => auth()->user()?->hasPermission(\App\Models\User::PERM_DOCTOR_PROFILE_MANAGE) ?? false)
                     ->icon('heroicon-o-user-circle'),
                 MenuItem::make()
                     ->label('التقرير المالي والإيرادات')
                     ->url(fn (): string => FinancialReport::getUrl())
+                    ->visible(fn (): bool => auth()->user()?->hasPermission(\App\Models\User::PERM_FINANCIAL_REPORTS_VIEW) ?? false)
                     ->icon('heroicon-o-banknotes'),
                 MenuItem::make()
                     ->label('إدارة الكاش والذاكرة')
                     ->url(fn (): string => ManageCache::getUrl())
+                    ->visible(fn (): bool => auth()->user()?->hasPermission(\App\Models\User::PERM_CACHE_MANAGE) ?? false)
                     ->icon('heroicon-o-bolt'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
+                \App\Filament\Pages\MyProfile::class,
                 DoctorProfile::class,
                 FinancialReport::class,
                 ManageCache::class,

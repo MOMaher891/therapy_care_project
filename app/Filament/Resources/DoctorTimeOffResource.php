@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\DoctorTimeOffResource\Pages;
 use App\Models\DoctorTimeOff;
+use App\Models\User;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -11,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class DoctorTimeOffResource extends Resource
 {
@@ -25,6 +27,31 @@ class DoctorTimeOffResource extends Resource
     protected static ?string $pluralModelLabel = 'الإجازات والاستثناءات (Doctor Time Off)';
 
     protected static ?int $navigationSort = 2;
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->hasPermission(User::PERM_DOCTOR_SCHEDULE_MANAGE) ?? false;
+    }
 
     public static function form(Schema $schema): Schema
     {
