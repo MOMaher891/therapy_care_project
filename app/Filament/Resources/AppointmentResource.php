@@ -117,12 +117,23 @@ class AppointmentResource extends Resource
                             ->default(Appointment::STATUS_PENDING)
                             ->required()
                             ->native(false),
+                    ])->columns(2),
+
+                Section::make('التحضير السريري وملاحظات الجلسة (Session Preparation & Clinical Notes)')
+                    ->schema([
+                        Forms\Components\Textarea::make('preparation_notes')
+                            ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
+                            ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة التقييمية، الواجب السابق...')
+                            ->rows(3)
+                            ->helperText('يتم كتابتها للتحضير لحالة المريض قبل بدء الجلسة.')
+                            ->columnSpanFull(),
 
                         Forms\Components\Textarea::make('notes')
-                            ->label('ملاحظات الحجز / الشكوى')
-                            ->rows(3)
+                            ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
+                            ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام للجلسة القادمة...')
+                            ->rows(4)
                             ->columnSpanFull(),
-                    ])->columns(2),
+                    ]),
 
                 Section::make('بيانات الدفع والتحصيل (Payment)')
                     ->schema([
@@ -231,6 +242,76 @@ class AppointmentResource extends Resource
                     ->money('EGP')
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: false),
+
+                Tables\Columns\TextColumn::make('notes_summary')
+                    ->label('الملاحظات والتحضير')
+                    ->state(function (Appointment $record) {
+                        if ($record->preparation_notes && $record->notes) {
+                            return '📋 تحضير + 🩺 ملاحظات';
+                        }
+                        if ($record->preparation_notes) {
+                            return '📋 تحضير مسجل';
+                        }
+                        if ($record->notes) {
+                            return '🩺 ملاحظات مسجلة';
+                        }
+                        return '—';
+                    })
+                    ->badge()
+                    ->color(fn (Appointment $record) => ($record->preparation_notes || $record->notes) ? 'primary' : 'gray')
+                    ->action(
+                        \Filament\Actions\Action::make('view_notes_col')
+                            ->label('تحضير وملاحظات الجلسة')
+                            ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
+                            ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
+                            ->modalWidth('3xl')
+                            ->fillForm(fn (Appointment $record): array => [
+                                'preparation_notes' => $record->preparation_notes,
+                                'notes' => $record->notes,
+                            ])
+                            ->form([
+                                Forms\Components\ViewField::make('clinical_history')
+                                    ->view('filament.components.patient-clinical-history')
+                                    ->viewData(fn (Appointment $record) => ['record' => $record]),
+
+                                Forms\Components\Textarea::make('preparation_notes')
+                                    ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
+                                    ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب السابق...')
+                                    ->rows(3)
+                                    ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
+
+                                Forms\Components\Textarea::make('notes')
+                                    ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
+                                    ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام...')
+                                    ->rows(4),
+                            ])
+                            ->action(function (Appointment $record, array $data) {
+                                $record->update([
+                                    'preparation_notes' => $data['preparation_notes'] ?? null,
+                                    'notes' => $data['notes'] ?? null,
+                                ]);
+
+                                Notification::make()
+                                    ->title('تم حفظ وتحديث ملاحظات وتحضير الجلسة بنجاح')
+                                    ->success()
+                                    ->send();
+                            })
+                    )
+                    ->tooltip(function (Appointment $record) {
+                        $parts = [];
+                        if (!empty($record->preparation_notes)) {
+                            $parts[] = "📋 ملاحظات التحضير:\n" . \Illuminate\Support\Str::limit($record->preparation_notes, 100);
+                        }
+                        if (!empty($record->notes)) {
+                            $parts[] = "🩺 ملاحظات الجلسة:\n" . \Illuminate\Support\Str::limit($record->notes, 100);
+                        }
+                        if (empty($parts)) {
+                            return 'انقر لإضافة تحضير وملاحظات للجلسة';
+                        }
+                        $parts[] = "💡 انقر لعرض وتعديل كامل الملاحظات";
+                        return implode("\n\n", $parts);
+                    })
+                    ->toggleable(isToggledHiddenByDefault: false),
             ])
             ->defaultSort('date', 'desc')
             ->filters([
@@ -269,6 +350,46 @@ class AppointmentResource extends Resource
                     ->query(fn (Builder $query): Builder => $query->whereDate('date', today())),
             ])
             ->actions([
+                // Quick Action: Prepare & Session Notes Modal
+                \Filament\Actions\Action::make('prepare_session')
+                    ->label('تحضير وملاحظات الجلسة')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->color('primary')
+                    ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
+                    ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
+                    ->modalWidth('3xl')
+                    ->fillForm(fn (Appointment $record): array => [
+                        'preparation_notes' => $record->preparation_notes,
+                        'notes' => $record->notes,
+                    ])
+                    ->form([
+                        Forms\Components\ViewField::make('clinical_history')
+                            ->view('filament.components.patient-clinical-history')
+                            ->viewData(fn (Appointment $record) => ['record' => $record]),
+
+                        Forms\Components\Textarea::make('preparation_notes')
+                            ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
+                            ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب المنزلي المطلوب مراجعته...')
+                            ->rows(3)
+                            ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
+
+                        Forms\Components\Textarea::make('notes')
+                            ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
+                            ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام للجلسة القادمة...')
+                            ->rows(4),
+                    ])
+                    ->action(function (Appointment $record, array $data) {
+                        $record->update([
+                            'preparation_notes' => $data['preparation_notes'] ?? null,
+                            'notes' => $data['notes'] ?? null,
+                        ]);
+
+                        Notification::make()
+                            ->title('تم حفظ وتحديث ملاحظات وتحضير الجلسة بنجاح')
+                            ->success()
+                            ->send();
+                    }),
+
                 // Quick Action: Confirm pending appointment
                 \Filament\Actions\Action::make('confirm')
                     ->label('تأكيد')

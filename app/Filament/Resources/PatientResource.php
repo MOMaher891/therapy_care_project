@@ -126,6 +126,79 @@ class PatientResource extends Resource
                     ]),
             ])
             ->actions([
+                \Filament\Actions\Action::make('prepare_session')
+                    ->label('تحضير وملاحظات الجلسة')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->color('primary')
+                    ->modalHeading(fn (Patient $record) => 'تحضير وملاحظات الجلسة للمريض: ' . $record->name)
+                    ->modalDescription('سجل ملاحظات التحضير للجلسة وملاحظات التشخيص السريرية الخاصة بهذا المريض.')
+                    ->modalWidth('3xl')
+                    ->fillForm(function (Patient $record): array {
+                        $latestAppointment = $record->appointments()->latest('date')->latest('start_time')->first();
+                        return [
+                            'appointment_id' => $latestAppointment?->id,
+                            'preparation_notes' => $latestAppointment?->preparation_notes,
+                            'notes' => $latestAppointment?->notes,
+                            'patient_notes' => $record->notes,
+                        ];
+                    })
+                    ->form([
+                        Forms\Components\Textarea::make('patient_notes')
+                            ->label('التاريخ المرضي العام للمريض (Medical History)')
+                            ->rows(2)
+                            ->helperText('الملاحظات الطبية الثابتة في ملف المريض العام.'),
+
+                        Forms\Components\Select::make('appointment_id')
+                            ->label('اختر الجلسة المراد تحضيرها / تعديل ملاحظاتها')
+                            ->options(fn (Patient $record) => $record->appointments()->orderBy('date', 'desc')->get()->mapWithKeys(fn ($apt) => [
+                                $apt->id => "🗓️ جلسة {$apt->date->format('Y-m-d')} ({$apt->start_time} - حالة: {$apt->status})",
+                            ]))
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(function ($state, $set) {
+                                if ($state) {
+                                    $apt = \App\Models\Appointment::find($state);
+                                    if ($apt) {
+                                        $set('preparation_notes', $apt->preparation_notes);
+                                        $set('notes', $apt->notes);
+                                    }
+                                }
+                            })
+                            ->visible(fn (Patient $record) => $record->appointments()->exists()),
+
+                        Forms\Components\Textarea::make('preparation_notes')
+                            ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
+                            ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد مناقشتها، الأسئلة، الواجب المنزلي السابق...')
+                            ->rows(3)
+                            ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير للحالة.'),
+
+                        Forms\Components\Textarea::make('notes')
+                            ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
+                            ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام...')
+                            ->rows(4),
+                    ])
+                    ->action(function (Patient $record, array $data) {
+                        if (array_key_exists('patient_notes', $data)) {
+                            $record->update(['notes' => $data['patient_notes']]);
+                        }
+
+                        if (!empty($data['appointment_id'])) {
+                            $apt = \App\Models\Appointment::find($data['appointment_id']);
+                            if ($apt) {
+                                $apt->update([
+                                    'preparation_notes' => $data['preparation_notes'] ?? null,
+                                    'notes' => $data['notes'] ?? null,
+                                ]);
+                            }
+                        }
+
+                        Notification::make()
+                            ->title('تم حفظ وتحديث ملاحظات وتحضير الجلسة بنجاح')
+                            ->success()
+                            ->send();
+                    })
+                    ->visible(fn (Patient $record) => $record->appointments()->exists()),
+
                 \Filament\Actions\ViewAction::make(),
                 \Filament\Actions\EditAction::make(),
                 \Filament\Actions\DeleteAction::make(),

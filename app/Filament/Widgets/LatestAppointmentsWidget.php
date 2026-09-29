@@ -77,10 +77,49 @@ class LatestAppointmentsWidget extends BaseWidget
                     ->placeholder('—'),
             ])
             ->actions([
+                Action::make('prepare_session')
+                    ->label('تحضير الجلسة والملاحظات')
+                    ->icon('heroicon-o-clipboard-document-list')
+                    ->color('primary')
+                    ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
+                    ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
+                    ->modalWidth('3xl')
+                    ->fillForm(fn (Appointment $record): array => [
+                        'preparation_notes' => $record->preparation_notes,
+                        'notes' => $record->notes,
+                    ])
+                    ->form([
+                        \Filament\Forms\Components\ViewField::make('clinical_history')
+                            ->view('filament.components.patient-clinical-history')
+                            ->viewData(fn (Appointment $record) => ['record' => $record]),
+
+                        \Filament\Forms\Components\Textarea::make('preparation_notes')
+                            ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
+                            ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب السابق...')
+                            ->rows(3)
+                            ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
+
+                        \Filament\Forms\Components\Textarea::make('notes')
+                            ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
+                            ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام...')
+                            ->rows(4),
+                    ])
+                    ->action(function (Appointment $record, array $data) {
+                        $record->update([
+                            'preparation_notes' => $data['preparation_notes'] ?? null,
+                            'notes' => $data['notes'] ?? null,
+                        ]);
+
+                        \Filament\Notifications\Notification::make()
+                            ->title('تم حفظ وتحديث ملاحظات وتحضير الجلسة بنجاح')
+                            ->success()
+                            ->send();
+                    }),
+
                 Action::make('edit')
                     ->label('تفاصيل الحجز')
                     ->icon('heroicon-m-pencil-square')
-                    ->color('primary')
+                    ->color('gray')
                     ->url(fn (Appointment $record): string => route('filament.admin.resources.appointments.edit', ['record' => $record])),
             ]);
     }
