@@ -49,23 +49,37 @@
 
             <!-- Quick Action Buttons -->
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
-                <a href="{{ route('filament.admin.resources.appointments.create') }}" 
-                   style="background: #E07A5F; color: #ffffff; font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(224, 122, 95, 0.4); transition: transform 0.2s ease;">
-                    <x-filament::icon icon="heroicon-m-plus" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px;" />
-                    <span>حجز يدوي جديد</span>
-                </a>
+                @if(auth()->user()?->hasPermission(\App\Models\User::PERM_APPOINTMENTS_CREATE))
+                    <a href="{{ route('filament.admin.resources.appointments.create') }}" 
+                       style="background: #E07A5F; color: #ffffff; font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(224, 122, 95, 0.4); transition: transform 0.2s ease;">
+                        <x-filament::icon icon="heroicon-m-plus" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px;" />
+                        <span>حجز يدوي جديد</span>
+                    </a>
+                @endif
 
-                <a href="{{ route('filament.admin.pages.doctor-profile') }}" 
-                   style="background: rgba(255, 255, 255, 0.18); color: #ffffff; font-weight: 600; font-size: 13px; padding: 10px 16px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px);">
-                    <x-filament::icon icon="heroicon-m-user-circle" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px; color: #A7F3D0;" />
-                    <span>ملف الطبيب</span>
-                </a>
+                @if(auth()->user()?->hasPermission(\App\Models\User::PERM_DOCTOR_PROFILE_MANAGE))
+                    <a href="{{ route('filament.admin.pages.doctor-profile') }}" 
+                       style="background: rgba(255, 255, 255, 0.18); color: #ffffff; font-weight: 600; font-size: 13px; padding: 10px 16px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px);">
+                        <x-filament::icon icon="heroicon-m-user-circle" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px; color: #A7F3D0;" />
+                        <span>ملف الطبيب</span>
+                    </a>
+                @endif
 
-                <a href="{{ route('filament.admin.resources.doctor-time-offs.create') }}" 
-                   style="background: rgba(255, 255, 255, 0.12); color: #ffffff; font-weight: 500; font-size: 13px; padding: 10px 14px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);">
-                    <x-filament::icon icon="heroicon-m-calendar" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px; color: #FDE68A;" />
-                    <span>تسجيل إجازة</span>
-                </a>
+                @if(auth()->user()?->hasPermission(\App\Models\User::PERM_DOCTOR_SCHEDULE_MANAGE))
+                    <a href="{{ route('filament.admin.resources.doctor-time-offs.create') }}" 
+                       style="background: rgba(255, 255, 255, 0.12); color: #ffffff; font-weight: 500; font-size: 13px; padding: 10px 14px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px);">
+                        <x-filament::icon icon="heroicon-m-calendar" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px; color: #FDE68A;" />
+                        <span>تسجيل إجازة</span>
+                    </a>
+                @endif
+
+                @if(auth()->user()?->isAssistant())
+                    <a href="{{ route('filament.admin.pages.my-profile') }}" 
+                       style="background: rgba(255, 255, 255, 0.18); color: #ffffff; font-weight: 600; font-size: 13px; padding: 10px 16px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.25); backdrop-filter: blur(6px);">
+                        <x-filament::icon icon="heroicon-m-user" style="width: 16px; height: 16px; min-width: 16px; min-height: 16px; color: #A7F3D0;" />
+                        <span>حسابي الشخصي</span>
+                    </a>
+                @endif
 
                 <a href="{{ url('/') }}" target="_blank"
                    style="background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.9); font-size: 13px; padding: 10px 14px; border-radius: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.12);">
