@@ -47,11 +47,15 @@ class AdminPanelProvider extends PanelProvider
                 'info' => Color::Sky,
                 'gray' => Color::Slate,
             ])
-            ->darkMode(false)
+            ->darkMode(true)
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('filament.custom-theme-styles')
+            )
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn () => view('filament.navbar-theme-toggle')
             )
             ->userMenuItems([
                 MenuItem::make()
