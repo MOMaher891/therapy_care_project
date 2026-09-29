@@ -45,6 +45,7 @@ class Appointment extends Model
         'payment_method',
         'amount',
         'notes',
+        'preparation_notes',
     ];
 
     protected $casts = [

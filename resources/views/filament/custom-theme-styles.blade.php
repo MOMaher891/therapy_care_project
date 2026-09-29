@@ -244,6 +244,48 @@
         color: #94A3B8 !important;
     }
 
+    /* Patient Clinical History Modal in Dark Mode */
+    html.dark div[style*="background: rgba(46, 107, 101, 0.07)"] {
+        background: rgba(46, 107, 101, 0.2) !important;
+        border-color: rgba(94, 234, 212, 0.3) !important;
+    }
+    html.dark span[style*="color: #1F4E4A"] {
+        color: #5EEAD4 !important;
+    }
+    html.dark div[style*="background: #F1F5F9"] {
+        background: #17272C !important;
+        color: #CBD5E1 !important;
+    }
+    html.dark strong[style*="color: #0F766E"] {
+        color: #34D399 !important;
+    }
+
+    /* ==========================================================================
+       Tooltip Word-Wrap & Overflow Fix
+       ========================================================================== */
+    .tippy-box,
+    [data-tippy-root] .tippy-box,
+    .fi-tooltip {
+        max-width: 320px !important;
+        font-family: 'Tajawal', sans-serif !important;
+        font-size: 12px !important;
+        line-height: 1.5 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .tippy-content,
+    [data-tippy-root] .tippy-content {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        hyphens: auto !important;
+        direction: rtl !important;
+        text-align: right !important;
+        padding: 8px 12px !important;
+        line-height: 1.6 !important;
+    }
+
     /* ==========================================================================
        3. Navbar Theme Toggle Button & Profile Picture Theme Icon
        ========================================================================== */
