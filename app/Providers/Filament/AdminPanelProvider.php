@@ -14,6 +14,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -49,6 +50,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->darkMode(true)
             ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make('إدارة المواعيد والجدول')->collapsed(),
+                NavigationGroup::make('الإدارة المالية والأسعار')->collapsed(),
+                NavigationGroup::make('إدارة المرضى')->collapsed(),
+                NavigationGroup::make('الإدارة والصلاحيات')->collapsed(),
+                NavigationGroup::make('إعدادات الحساب والعيادة')->collapsed(),
+            ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('filament.custom-theme-styles')

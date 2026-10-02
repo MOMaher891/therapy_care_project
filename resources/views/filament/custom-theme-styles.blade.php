@@ -53,21 +53,58 @@
         border-bottom: 1px solid rgba(43, 90, 86, 0.08) !important;
     }
 
+    /* ==========================================================================
+       Sidebar Styling (Light Mode)
+       ========================================================================== */
     html:not(.dark) .fi-sidebar {
-        background: #ffffff !important;
-        border-inline-end: 1px solid rgba(43, 90, 86, 0.08) !important;
+        background: #FFFFFF !important;
+        border-inline-end: 1px solid rgba(43, 90, 86, 0.1) !important;
     }
 
+    html:not(.dark) .fi-sidebar-group-btn {
+        padding: 8px 12px !important;
+        border-radius: 0.625rem !important;
+        color: #475569 !important;
+        font-weight: 700 !important;
+        font-size: 0.875rem !important;
+        transition: all 0.2s ease !important;
+    }
+
+    html:not(.dark) .fi-sidebar-group-btn:hover {
+        background: rgba(46, 107, 101, 0.06) !important;
+        color: #1F4E4A !important;
+    }
+
+    html:not(.dark) .fi-sidebar-item a,
+    html:not(.dark) .fi-sidebar-item button {
+        border-radius: 0.75rem !important;
+        padding: 8px 12px !important;
+        font-weight: 600 !important;
+        color: #334155 !important;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+
+    html:not(.dark) .fi-sidebar-item a:hover,
+    html:not(.dark) .fi-sidebar-item button:hover {
+        background: rgba(46, 107, 101, 0.08) !important;
+        color: #2E6B65 !important;
+        transform: translateX(-3px) !important;
+    }
+
+    /* Light Active Sidebar Item */
     html:not(.dark) .fi-sidebar-item-active > a,
     html:not(.dark) .fi-sidebar-item-active > button {
-        background: linear-gradient(135deg, rgba(59, 122, 117, 0.12) 0%, rgba(59, 122, 117, 0.06) 100%) !important;
-        color: #1F4E4A !important;
-        font-weight: 700 !important;
-        border-radius: 0.875rem !important;
+        background: linear-gradient(135deg, #2E6B65 0%, #3B7A75 100%) !important;
+        color: #FFFFFF !important;
+        font-weight: 800 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 4px 14px rgba(46, 107, 101, 0.35) !important;
+        transform: none !important;
     }
 
     html:not(.dark) .fi-sidebar-item-active svg {
-        color: #2E6B65 !important;
+        color: #FFFFFF !important;
+        filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5)) !important;
     }
 
     /* ==========================================================================
@@ -95,29 +132,76 @@
     /* Dark Sidebar */
     html.dark .fi-sidebar {
         background: #0E181B !important;
-        border-inline-end: 1px solid rgba(59, 122, 117, 0.18) !important;
+        border-inline-end: 1px solid rgba(59, 122, 117, 0.22) !important;
         box-shadow: 4px 0 25px rgba(0, 0, 0, 0.3) !important;
     }
 
-    html.dark .fi-sidebar-item-active > a,
-    html.dark .fi-sidebar-item-active > button {
-        background: linear-gradient(135deg, rgba(46, 107, 101, 0.35) 0%, rgba(59, 122, 117, 0.12) 100%) !important;
-        color: #5EEAD4 !important;
+    /* Dark Sidebar Group Buttons */
+    html.dark .fi-sidebar-group-btn {
+        padding: 8px 12px !important;
+        border-radius: 0.625rem !important;
+        color: #94A3B8 !important;
         font-weight: 700 !important;
-        border: 1px solid rgba(94, 234, 212, 0.25) !important;
-        border-radius: 0.875rem !important;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+        font-size: 0.875rem !important;
+        transition: all 0.2s ease !important;
     }
 
-    html.dark .fi-sidebar-item-active svg {
+    html.dark .fi-sidebar-group-btn:hover {
+        background: rgba(46, 107, 101, 0.14) !important;
+        color: #E2E8F0 !important;
+    }
+
+    html.dark .fi-sidebar-group.fi-active .fi-sidebar-group-label {
         color: #5EEAD4 !important;
-        filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.4));
+    }
+
+    /* Dark Sidebar Items */
+    html.dark .fi-sidebar-item a,
+    html.dark .fi-sidebar-item button {
+        border-radius: 0.75rem !important;
+        padding: 8px 12px !important;
+        font-weight: 600 !important;
+        color: #CBD5E1 !important;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
     html.dark .fi-sidebar-item a:hover,
     html.dark .fi-sidebar-item button:hover {
-        background: rgba(46, 107, 101, 0.15) !important;
-        color: #A7F3D0 !important;
+        background: rgba(46, 107, 101, 0.2) !important;
+        color: #5EEAD4 !important;
+        transform: translateX(-3px) !important;
+    }
+
+    /* Dark Active Sidebar Item with Distinct Radiant Glow */
+    html.dark .fi-sidebar-item-active > a,
+    html.dark .fi-sidebar-item-active > button {
+        background: linear-gradient(135deg, rgba(46, 107, 101, 0.6) 0%, rgba(20, 184, 166, 0.25) 100%) !important;
+        color: #FFFFFF !important;
+        font-weight: 800 !important;
+        border: 1.5px solid #5EEAD4 !important;
+        border-radius: 0.75rem !important;
+        box-shadow: 0 4px 20px -2px rgba(46, 107, 101, 0.6), 0 0 12px rgba(94, 234, 212, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+        transform: none !important;
+        position: relative !important;
+    }
+
+    html.dark .fi-sidebar-item-active > a::after,
+    html.dark .fi-sidebar-item-active > button::after {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        top: 25%;
+        bottom: 25%;
+        width: 3.5px;
+        background: #5EEAD4;
+        border-radius: 9999px;
+        box-shadow: 0 0 8px #5EEAD4;
+    }
+
+    html.dark .fi-sidebar-item-active svg {
+        color: #5EEAD4 !important;
+        filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.9)) !important;
+        transform: scale(1.05);
     }
 
     /* Dark Cards & Sections */
@@ -581,3 +665,68 @@
         background: #3B7A75;
     }
 </style>
+
+<script>
+    (function () {
+        function setupSidebarAccordion() {
+            if (!window.Alpine) {
+                document.addEventListener('alpine:init', setupSidebarAccordion, { once: true });
+                return;
+            }
+
+            const sidebar = window.Alpine.store('sidebar');
+            if (!sidebar) {
+                setTimeout(setupSidebarAccordion, 50);
+                return;
+            }
+
+            if (sidebar._accordionSetup) return;
+            sidebar._accordionSetup = true;
+
+            function getAllGroupLabels() {
+                return Array.from(document.querySelectorAll('.fi-sidebar-group[data-group-label]'))
+                    .map(el => el.getAttribute('data-group-label'))
+                    .filter(Boolean);
+            }
+
+            // Accordion: when opening a group, collapse all other groups
+            sidebar.toggleCollapsedGroup = function (label) {
+                const isCollapsed = this.groupIsCollapsed(label);
+                if (isCollapsed) {
+                    const allGroups = getAllGroupLabels();
+                    this.collapsedGroups = allGroups.filter(g => g !== label);
+                } else {
+                    if (!this.collapsedGroups.includes(label)) {
+                        this.collapsedGroups = this.collapsedGroups.concat(label);
+                    }
+                }
+            };
+
+            // On initial load & navigation: keep only active group open, otherwise all collapsed
+            function syncSidebarState() {
+                const allGroups = getAllGroupLabels();
+                if (!allGroups.length) return;
+
+                const activeGroupEl = document.querySelector('.fi-sidebar-group.fi-active[data-group-label]');
+                const activeLabel = activeGroupEl ? activeGroupEl.getAttribute('data-group-label') : null;
+
+                if (activeLabel) {
+                    sidebar.collapsedGroups = allGroups.filter(g => g !== activeLabel);
+                } else {
+                    sidebar.collapsedGroups = allGroups;
+                }
+            }
+
+            setTimeout(syncSidebarState, 60);
+            document.addEventListener('livewire:navigated', () => {
+                setTimeout(syncSidebarState, 60);
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupSidebarAccordion);
+        } else {
+            setupSidebarAccordion();
+        }
+    })();
+</script>
