@@ -205,7 +205,6 @@
         background-color: #15252A !important;
         border: 1px solid rgba(59, 122, 117, 0.3) !important;
         border-radius: 0.75rem !important;
-        overflow: hidden !important;
         color: #F8FAFC !important;
     }
 
@@ -232,6 +231,47 @@
         border: 1px solid rgba(59, 122, 117, 0.3) !important;
         border-radius: 0.75rem !important;
         color: #F8FAFC !important;
+    }
+
+    html.dark select option {
+        background-color: #15252A !important;
+        color: #F8FAFC !important;
+    }
+
+    /* Dark Mode Select & Choices.js Dropdown Styling */
+    html.dark .choices__list--dropdown,
+    html.dark .choices__list[aria-expanded] {
+        background-color: #111D21 !important;
+        border: 1px solid rgba(59, 122, 117, 0.35) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7) !important;
+        border-radius: 0.75rem !important;
+        color: #E2E8F0 !important;
+        z-index: 100 !important;
+    }
+
+    html.dark .choices__list--dropdown .choices__item,
+    html.dark .choices__list[aria-expanded] .choices__item {
+        color: #CBD5E1 !important;
+        font-size: 0.925rem !important;
+    }
+
+    html.dark .choices__list--dropdown .choices__item--selectable.is-highlighted,
+    html.dark .choices__list--dropdown .choices__item--selectable:hover,
+    html.dark .choices__list[aria-expanded] .choices__item--selectable.is-highlighted {
+        background-color: rgba(46, 107, 101, 0.3) !important;
+        color: #5EEAD4 !important;
+    }
+
+    html.dark .choices__list--dropdown .choices__input {
+        background-color: #0E181B !important;
+        border: 1px solid rgba(59, 122, 117, 0.3) !important;
+        border-radius: 0.5rem !important;
+        color: #F8FAFC !important;
+        margin-bottom: 6px !important;
+    }
+
+    html.dark .choices__placeholder {
+        color: #64748B !important;
     }
 
     /* Dark Custom Sub-pages (Financial Report, Manage Cache, Doctor Profile) */

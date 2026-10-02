@@ -3,14 +3,20 @@
 namespace App\Filament\Resources\PatientResource\RelationManagers;
 
 use App\Models\Appointment;
+use App\Models\SessionPlan;
 use App\Models\User;
 use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class AppointmentsRelationManager extends RelationManager
 {
@@ -26,20 +32,59 @@ class AppointmentsRelationManager extends RelationManager
     {
         return $schema
             ->schema([
+                Forms\Components\Select::make('session_plan_id')
+                    ->label('نوع الجلسة / الخطة العلاجية (Plan)')
+                    ->options(fn () => SessionPlan::query()->where('is_active', true)->orderBy('sort_order')->pluck('name', 'id'))
+                    ->searchable()
+                    ->preload()
+                    ->live()
+                    ->afterStateUpdated(function ($state, $set, $get) {
+                        if ($state) {
+                            $plan = SessionPlan::find($state);
+                            if ($plan) {
+                                $set('amount', $plan->price);
+                                $startTime = $get('start_time');
+                                if ($startTime && $plan->duration_minutes) {
+                                    $endTime = Carbon::parse($startTime)->addMinutes($plan->duration_minutes)->format('H:i');
+                                    $set('end_time', $endTime);
+                                }
+                            }
+                        }
+                    })
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('name')->label('اسم الخطة')->required(),
+                        Forms\Components\TextInput::make('price')->label('السعر')->numeric()->required()->prefix('EGP'),
+                        Forms\Components\TextInput::make('duration_minutes')->label('المدة بالدقائق')->numeric()->default(45),
+                    ])
+                    ->columnSpanFull(),
+
                 Forms\Components\DatePicker::make('date')
                     ->label('تاريخ الحجز')
                     ->required()
-                    ->native(false),
+                    ->native(false)
+                    ->default(today()),
 
                 Forms\Components\TimePicker::make('start_time')
                     ->label('وقت البدء')
                     ->required()
-                    ->seconds(false),
+                    ->seconds(false)
+                    ->default(now()->format('H:i'))
+                    ->live()
+                    ->afterStateUpdated(function ($state, $set, $get) {
+                        $planId = $get('session_plan_id');
+                        if ($state && $planId) {
+                            $plan = SessionPlan::find($planId);
+                            if ($plan && $plan->duration_minutes) {
+                                $set('end_time', Carbon::parse($state)->addMinutes($plan->duration_minutes)->format('H:i'));
+                            }
+                        }
+                    }),
 
                 Forms\Components\TimePicker::make('end_time')
                     ->label('وقت الانتهاء')
                     ->required()
                     ->seconds(false)
+                    ->default(now()->addMinutes(45)->format('H:i'))
                     ->after('start_time'),
 
                 Forms\Components\Select::make('status')
@@ -114,6 +159,12 @@ class AppointmentsRelationManager extends RelationManager
                     ->label('الوقت')
                     ->state(fn (Appointment $record) => Carbon::parse($record->start_time)->format('h:i A') . ' - ' . Carbon::parse($record->end_time)->format('h:i A')),
 
+                Tables\Columns\TextColumn::make('sessionPlan.name')
+                    ->label('الخطة / الجلسة')
+                    ->badge()
+                    ->color('info')
+                    ->default('جلسة عامة'),
+
                 Tables\Columns\TextColumn::make('status')
                     ->label('الحالة')
                     ->badge()
@@ -154,18 +205,17 @@ class AppointmentsRelationManager extends RelationManager
                     ->formatStateUsing(fn (?string $state): string => match ($state) {
                         Appointment::PAYMENT_METHOD_CASH => 'كاش',
                         Appointment::PAYMENT_METHOD_VODAFONE_CASH => 'فودافون كاش',
-                        Appointment::PAYMENT_METHOD_CARD => 'بطاقة',
+                        Appointment::PAYMENT_METHOD_CARD => 'فيزا / بطاقة',
                         default => '—',
                     })
                     ->color('gray'),
 
                 Tables\Columns\TextColumn::make('amount')
                     ->label('المبلغ')
-                    ->visible(fn () => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
                     ->money('EGP')
-                    ->placeholder('—'),
+                    ->sortable(),
 
-                Tables\Columns\TextColumn::make('notes_summary')
+                Tables\Columns\TextColumn::make('session_notes_summary')
                     ->label('الملاحظات والتحضير')
                     ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
                     ->state(function (Appointment $record) {
@@ -183,7 +233,7 @@ class AppointmentsRelationManager extends RelationManager
                     ->badge()
                     ->color(fn (Appointment $record) => ($record->preparation_notes || $record->notes) ? 'primary' : 'gray')
                     ->action(
-                        \Filament\Actions\Action::make('view_notes_column')
+                        Action::make('view_notes_column')
                             ->label('تحضير وملاحظات الجلسة')
                             ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
                             ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
@@ -243,13 +293,16 @@ class AppointmentsRelationManager extends RelationManager
             ])
             ->defaultSort('date', 'desc')
             ->headerActions([
-                \Filament\Actions\CreateAction::make()
-                    ->label('إضافة حجز جديد')
+                CreateAction::make()
+                    ->label('إضافة زيارة / جلسة جديدة')
+                    ->icon('heroicon-o-plus-circle')
+                    ->modalHeading('حجز زيارة / جلسة جديدة للمريض')
+                    ->modalWidth('3xl')
                     ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_CREATE) ?? false),
             ])
             ->actions([
                 // Quick Action: Prepare & Session Notes Modal
-                \Filament\Actions\Action::make('prepare_session')
+                Action::make('prepare_session')
                     ->label('تحضير وملاحظات الجلسة')
                     ->icon('heroicon-o-clipboard-document-list')
                     ->color('primary')
@@ -295,7 +348,7 @@ class AppointmentsRelationManager extends RelationManager
                             ->send();
                     }),
 
-                \Filament\Actions\Action::make('confirm')
+                Action::make('confirm')
                     ->label('تأكيد')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
@@ -311,7 +364,7 @@ class AppointmentsRelationManager extends RelationManager
                             ->send();
                     }),
 
-                \Filament\Actions\Action::make('reject')
+                Action::make('reject')
                     ->label('رفض')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
@@ -327,7 +380,7 @@ class AppointmentsRelationManager extends RelationManager
                             ->send();
                     }),
 
-                \Filament\Actions\Action::make('complete')
+                Action::make('complete')
                     ->label('إتمام ودفع')
                     ->icon('heroicon-o-check-badge')
                     ->color('success')
@@ -380,9 +433,9 @@ class AppointmentsRelationManager extends RelationManager
                             ->send();
                     }),
 
-                \Filament\Actions\EditAction::make()
+                EditAction::make()
                     ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_EDIT) ?? false),
-                \Filament\Actions\DeleteAction::make()
+                DeleteAction::make()
                     ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_DELETE) ?? false),
             ]);
     }
