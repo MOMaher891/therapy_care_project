@@ -77,7 +77,7 @@ class AppointmentResource extends Resource
 
                         Forms\Components\Select::make('session_plan_id')
                             ->label('نوع الجلسة / الخطة العلاجية (Plan)')
-                            ->relationship('sessionPlan', 'name', fn (Builder $query) => $query->where('is_active', true)->orderBy('sort_order'))
+                            ->relationship('sessionPlan', 'name', fn(Builder $query) => $query->where('is_active', true)->orderBy('sort_order'))
                             ->searchable()
                             ->preload()
                             ->live()
@@ -142,13 +142,13 @@ class AppointmentResource extends Resource
                     ])->columns(2),
 
                 Section::make('التحضير السريري وملاحظات الجلسة (Session Preparation & Clinical Notes)')
-                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
+                    ->visible(fn() => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
                     ->schema([
                         Forms\Components\Textarea::make('preparation_notes')
                             ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
                             ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة التقييمية، الواجب السابق...')
                             ->rows(3)
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->helperText('يتم كتابتها للتحضير لحالة المريض قبل بدء الجلسة.')
                             ->columnSpanFull(),
 
@@ -156,12 +156,12 @@ class AppointmentResource extends Resource
                             ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
                             ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام للجلسة القادمة...')
                             ->rows(4)
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->columnSpanFull(),
                     ]),
 
                 Section::make('بيانات الدفع والتحصيل (Payment)')
-                    ->visible(fn () => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
+                    ->visible(fn() => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
                     ->schema([
                         Forms\Components\Select::make('payment_status')
                             ->label('حالة الدفع (Payment Status)')
@@ -171,7 +171,7 @@ class AppointmentResource extends Resource
                             ])
                             ->default(Appointment::PAYMENT_STATUS_UNPAID)
                             ->required()
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
                             ->native(false),
 
                         Forms\Components\Select::make('payment_method')
@@ -181,13 +181,13 @@ class AppointmentResource extends Resource
                                 Appointment::PAYMENT_METHOD_VODAFONE_CASH => 'فودافون كاش (Vodafone Cash)',
                                 Appointment::PAYMENT_METHOD_CARD => 'بطاقة بنكية (Card)',
                             ])
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
                             ->native(false),
 
                         Forms\Components\TextInput::make('amount')
                             ->label('قيمة الجلسة (Amount)')
                             ->numeric()
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
                             ->prefix('EGP'),
                     ])->columns(3),
             ]);
@@ -202,7 +202,7 @@ class AppointmentResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('bold')
-                    ->description(fn (Appointment $record): string => $record->patient?->phone ?? ''),
+                    ->description(fn(Appointment $record): string => $record->patient?->phone ?? ''),
 
                 Tables\Columns\TextColumn::make('sessionPlan.name')
                     ->label('نوع الجلسة / الخطة')
@@ -218,12 +218,12 @@ class AppointmentResource extends Resource
 
                 Tables\Columns\TextColumn::make('time')
                     ->label('الموعد')
-                    ->state(fn (Appointment $record) => Carbon::parse($record->start_time)->format('h:i A') . ' - ' . Carbon::parse($record->end_time)->format('h:i A')),
+                    ->state(fn(Appointment $record) => Carbon::parse($record->start_time)->format('h:i A') . ' - ' . Carbon::parse($record->end_time)->format('h:i A')),
 
                 Tables\Columns\TextColumn::make('status')
                     ->label('الحالة')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         Appointment::STATUS_PENDING => 'قيد الانتظار',
                         Appointment::STATUS_CONFIRMED => 'مؤكد',
                         Appointment::STATUS_COMPLETED => 'مكتمل',
@@ -231,7 +231,7 @@ class AppointmentResource extends Resource
                         Appointment::STATUS_REJECTED => 'مرفوض',
                         default => $state,
                     })
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         Appointment::STATUS_PENDING => 'warning',
                         Appointment::STATUS_CONFIRMED => 'info',
                         Appointment::STATUS_COMPLETED => 'success',
@@ -243,12 +243,12 @@ class AppointmentResource extends Resource
                 Tables\Columns\TextColumn::make('payment_status')
                     ->label('حالة الدفع')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
                         Appointment::PAYMENT_STATUS_PAID => 'مدفوع',
                         Appointment::PAYMENT_STATUS_UNPAID => 'غير مدفوع',
                         default => $state,
                     })
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         Appointment::PAYMENT_STATUS_PAID => 'success',
                         Appointment::PAYMENT_STATUS_UNPAID => 'danger',
                         default => 'secondary',
@@ -257,7 +257,7 @@ class AppointmentResource extends Resource
                 Tables\Columns\TextColumn::make('payment_method')
                     ->label('طريقة الدفع')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                    ->formatStateUsing(fn(?string $state): string => match ($state) {
                         Appointment::PAYMENT_METHOD_CASH => 'كاش (Cash)',
                         Appointment::PAYMENT_METHOD_VODAFONE_CASH => 'فودافون كاش',
                         Appointment::PAYMENT_METHOD_CARD => 'بطاقة',
@@ -268,14 +268,14 @@ class AppointmentResource extends Resource
 
                 Tables\Columns\TextColumn::make('amount')
                     ->label('المبلغ')
-                    ->visible(fn () => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
+                    ->visible(fn() => (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false) || (auth()->user()?->hasPermission(User::PERM_FINANCIAL_REPORTS_VIEW) ?? false))
                     ->money('EGP')
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: false),
 
                 Tables\Columns\TextColumn::make('notes_summary')
                     ->label('الملاحظات والتحضير')
-                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
+                    ->visible(fn() => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
                     ->state(function (Appointment $record) {
                         if ($record->preparation_notes && $record->notes) {
                             return '📋 تحضير + 🩺 ملاحظات';
@@ -289,33 +289,33 @@ class AppointmentResource extends Resource
                         return '—';
                     })
                     ->badge()
-                    ->color(fn (Appointment $record) => ($record->preparation_notes || $record->notes) ? 'primary' : 'gray')
+                    ->color(fn(Appointment $record) => ($record->preparation_notes || $record->notes) ? 'primary' : 'gray')
                     ->action(
                         \Filament\Actions\Action::make('view_notes_col')
                             ->label('تحضير وملاحظات الجلسة')
-                            ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
+                            ->modalHeading(fn(Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
                             ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
                             ->modalWidth('3xl')
-                            ->fillForm(fn (Appointment $record): array => [
+                            ->fillForm(fn(Appointment $record): array => [
                                 'preparation_notes' => $record->preparation_notes,
                                 'notes' => $record->notes,
                             ])
                             ->form([
                                 Forms\Components\ViewField::make('clinical_history')
                                     ->view('filament.components.patient-clinical-history')
-                                    ->viewData(fn (Appointment $record) => ['record' => $record]),
+                                    ->viewData(fn(Appointment $record) => ['record' => $record]),
 
                                 Forms\Components\Textarea::make('preparation_notes')
                                     ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
                                     ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب السابق...')
                                     ->rows(3)
-                                    ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                                    ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                                     ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
 
                                 Forms\Components\Textarea::make('notes')
                                     ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
                                     ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام...')
-                                    ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                                    ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                                     ->rows(4),
                             ])
                             ->action(function (Appointment $record, array $data) {
@@ -378,13 +378,13 @@ class AppointmentResource extends Resource
                     ->query(function (Builder $query, array $data): Builder {
                         return $query->when(
                             $data['appointment_date'],
-                            fn (Builder $query, $date): Builder => $query->whereDate('date', $date),
+                            fn(Builder $query, $date): Builder => $query->whereDate('date', $date),
                         );
                     }),
 
                 Tables\Filters\Filter::make('today')
                     ->label('مواعيد اليوم فقط')
-                    ->query(fn (Builder $query): Builder => $query->whereDate('date', today())),
+                    ->query(fn(Builder $query): Builder => $query->whereDate('date', today())),
             ])
             ->actions([
                 // Quick Action: Prepare & Session Notes Modal
@@ -392,30 +392,30 @@ class AppointmentResource extends Resource
                     ->label('تحضير وملاحظات الجلسة')
                     ->icon('heroicon-o-clipboard-document-list')
                     ->color('primary')
-                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
-                    ->modalHeading(fn (Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
+                    ->visible(fn() => auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_VIEW) ?? false)
+                    ->modalHeading(fn(Appointment $record) => 'تحضير وملاحظات جلسة: ' . ($record->patient?->name ?? 'المريض'))
                     ->modalDescription('اطلع على التاريخ السابق للجلسات وقم بكتابة ملاحظات التحضير قبل الجلسة وملاحظات الطبيب أثناء/بعد الجلسة.')
                     ->modalWidth('3xl')
-                    ->fillForm(fn (Appointment $record): array => [
+                    ->fillForm(fn(Appointment $record): array => [
                         'preparation_notes' => $record->preparation_notes,
                         'notes' => $record->notes,
                     ])
                     ->form([
                         Forms\Components\ViewField::make('clinical_history')
                             ->view('filament.components.patient-clinical-history')
-                            ->viewData(fn (Appointment $record) => ['record' => $record]),
+                            ->viewData(fn(Appointment $record) => ['record' => $record]),
 
                         Forms\Components\Textarea::make('preparation_notes')
                             ->label('ملاحظات التحضير للجلسة (Pre-Session Notes) 📋')
                             ->placeholder('اكتب هنا خطة الجلسة، المحاور المراد نقاشها، الأسئلة، الواجب المنزلي المطلوب مراجعته...')
                             ->rows(3)
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->helperText('يتم كتابتها ومراجعتها قبل بدء الجلسة للتحضير لحالة المريض.'),
 
                         Forms\Components\Textarea::make('notes')
                             ->label('ملاحظات الجلسة والتشخيص والتوصيات (Clinical Notes) 🩺')
                             ->placeholder('اكتب هنا ملاحظات أثناء أو بعد انتهاء الجلسة، التوصيات، والمهام للجلسة القادمة...')
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->rows(4),
                     ])
                     ->action(function (Appointment $record, array $data) {
@@ -439,7 +439,7 @@ class AppointmentResource extends Resource
                     ->label('تأكيد')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
-                    ->visible(fn (Appointment $record): bool => $record->status === Appointment::STATUS_PENDING && (auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_STATUS) ?? false))
+                    ->visible(fn(Appointment $record): bool => $record->status === Appointment::STATUS_PENDING && (auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_STATUS) ?? false))
                     ->requiresConfirmation()
                     ->modalHeading('تأكيد حجز الموعد')
                     ->modalDescription('هل أنت متأكد من رغبتك في تأكيد هذا الحجز وإبلاغ المريض؟')
@@ -453,17 +453,17 @@ class AppointmentResource extends Resource
 
                 // Quick Action: Reject pending appointment
                 \Filament\Actions\Action::make('reject')
-                    ->label('رفض')
+                    ->label('إلغاء')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
-                    ->visible(fn (Appointment $record): bool => $record->status === Appointment::STATUS_PENDING && (auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_STATUS) ?? false))
+                    ->visible(fn(Appointment $record): bool => $record->status === Appointment::STATUS_PENDING && (auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_STATUS) ?? false))
                     ->requiresConfirmation()
-                    ->modalHeading('رفض الحجز')
-                    ->modalDescription('هل أنت متأكد من رفض هذا الحجز؟')
+                    ->modalHeading('إلغاء الحجز')
+                    ->modalDescription('هل أنت متأكد من إلغاء هذا الحجز؟')
                     ->action(function (Appointment $record) {
                         $record->update(['status' => Appointment::STATUS_REJECTED]);
                         Notification::make()
-                            ->title('تم رفض الحجز')
+                            ->title('تم إلغاء الحجز')
                             ->warning()
                             ->send();
                     }),
@@ -473,7 +473,7 @@ class AppointmentResource extends Resource
                     ->label('إتمام الجلسة')
                     ->icon('heroicon-o-check-badge')
                     ->color('primary')
-                    ->visible(fn (Appointment $record): bool => !in_array($record->status, [Appointment::STATUS_COMPLETED, Appointment::STATUS_REJECTED, Appointment::STATUS_CANCELLED]) && (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
+                    ->visible(fn(Appointment $record): bool => !in_array($record->status, [Appointment::STATUS_COMPLETED, Appointment::STATUS_REJECTED, Appointment::STATUS_CANCELLED]) && (auth()->user()?->hasPermission(User::PERM_PAYMENTS_MANAGE) ?? false))
                     ->modalHeading('إتمام الجلسة وتسجيل بيانات التحصيل')
                     ->form([
                         Forms\Components\Select::make('payment_status')
@@ -500,11 +500,11 @@ class AppointmentResource extends Resource
                             ->label('المبلغ المحصل (Amount)')
                             ->numeric()
                             ->prefix('EGP')
-                            ->default(fn (Appointment $record) => $record->amount),
+                            ->default(fn(Appointment $record) => $record->amount),
 
                         Forms\Components\Textarea::make('notes')
                             ->label('ملاحظات الجلسة والتشخيص')
-                            ->disabled(fn () => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
+                            ->disabled(fn() => ! (auth()->user()?->hasPermission(User::PERM_CLINICAL_NOTES_EDIT) ?? false))
                             ->placeholder('أضف أي ملاحظات طبية أو توصيات للجلسة القادمة'),
                     ])
                     ->action(function (Appointment $record, array $data) {
@@ -528,14 +528,14 @@ class AppointmentResource extends Resource
                     }),
 
                 \Filament\Actions\EditAction::make()
-                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_EDIT) ?? false),
+                    ->visible(fn() => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_EDIT) ?? false),
                 \Filament\Actions\DeleteAction::make()
-                    ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_DELETE) ?? false),
+                    ->visible(fn() => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_DELETE) ?? false),
             ])
             ->bulkActions([
                 \Filament\Actions\BulkActionGroup::make([
                     \Filament\Actions\DeleteBulkAction::make()
-                        ->visible(fn () => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_DELETE) ?? false),
+                        ->visible(fn() => auth()->user()?->hasPermission(User::PERM_APPOINTMENTS_DELETE) ?? false),
                 ]),
             ]);
     }
