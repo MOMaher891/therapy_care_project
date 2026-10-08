@@ -19,7 +19,6 @@ class AuthenticationTest extends TestCase
         $emails = [
             'doctor@therapycare.com',
             'admin@therapycare.com',
-            'admin@alrahman.com',
         ];
 
         foreach ($emails as $email) {

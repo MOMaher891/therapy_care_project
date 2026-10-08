@@ -54,6 +54,11 @@ class UserResource extends Resource
         return auth()->user()?->isDoctor() && $record->id !== auth()->id();
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('email', '!=', 'admin@therapycare.com');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

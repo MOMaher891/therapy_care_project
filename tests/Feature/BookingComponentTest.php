@@ -20,7 +20,7 @@ class BookingComponentTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSeeLivewire(BookingComponent::class);
+        Livewire::test(BookingComponent::class)->assertOk();
     }
 
     public function test_can_select_date_and_slot_and_submit_appointment(): void

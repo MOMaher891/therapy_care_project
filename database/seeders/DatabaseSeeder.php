@@ -18,23 +18,30 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Clear and create exact accounts with single-hashed bcrypt password
         $hashedPassword = Hash::make('password');
+
+        // Delete legacy/duplicate demo accounts if present
+        DB::table('users')->where('email', 'admin@alrahman.com')->delete();
 
         $users = [
             [
-                'name' => 'د. محمد أحمد',
+                'name' => 'د. شيماء سليم',
                 'title' => 'استشاري الطب النفسي وعلاج الإدمان',
                 'specialty' => 'العلاج المعرفي السلوكي، القلق، الاكتئاب، والاستشارات النفسية',
-                'bio' => 'طبيب واستشاري متخصص في الطب النفسي والعلاج السلوكي بخبرة تزيد عن 12 عاماً في علاج اضطرابات المزاج، القلق، ونوبات الهلع وبناء التوازن النفسي.',
+                'academic_degree' => 'خريجة كلية الآداب - قسم علم النفس',
+                'experience_years' => 5,
+                'doctor_quote' => 'نؤمن بأن كل إنسان يمتلك القدرة على التعافي والتجاوز عندما تتوافر له البيئة الآمنة، والأدوات العلمية الدقيقة لفهم أفكاره ومشاعره دون خوف أو خجل.',
+                'bio' => 'معالجة نفسية واستشارية متخصصة بخبرة تمتد لأكثر من 5 سنوات في مجال العلاج النفسي والدعم الإكلينيكي وعلاج اضطرابات القلق، الاكتئاب، وصدمات التعلق والطفولة وبناء التوازن النفسي والأسري.',
                 'email' => 'doctor@therapycare.com',
-                'phone' => '01012345678',
-                'whatsapp' => '01012345678',
+                'phone' => '01011520950',
+                'whatsapp' => '01011520950',
                 'clinic_address' => 'الدقي - 15 شارع مصدق - الجيزة',
                 'session_price' => 500.00,
                 'social_facebook' => 'https://facebook.com',
                 'social_instagram' => 'https://instagram.com',
                 'social_linkedin' => 'https://linkedin.com',
+                'role' => 'doctor',
+                'is_active' => true,
                 'password' => $hashedPassword,
                 'is_admin' => 1,
                 'created_at' => now(),
@@ -42,15 +49,15 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'مدير النظام (Admin)',
+                'title' => null,
+                'specialty' => null,
+                'academic_degree' => null,
+                'experience_years' => null,
+                'doctor_quote' => null,
+                'bio' => null,
                 'email' => 'admin@therapycare.com',
-                'password' => $hashedPassword,
-                'is_admin' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'مدير النظام (Admin)',
-                'email' => 'admin@alrahman.com',
+                'phone' => '01011520950',
+                'whatsapp' => '01011520950',
                 'role' => 'doctor',
                 'is_active' => true,
                 'password' => $hashedPassword,
@@ -60,8 +67,15 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'سارة أحمد (مساعد العيادة)',
+                'title' => null,
+                'specialty' => null,
+                'academic_degree' => null,
+                'experience_years' => null,
+                'doctor_quote' => null,
+                'bio' => null,
                 'email' => 'assistant@therapycare.com',
-                'phone' => '01098765432',
+                'phone' => '01011520950',
+                'whatsapp' => '01011520950',
                 'role' => 'assistant',
                 'is_active' => true,
                 'permissions' => json_encode(User::defaultAssistantPermissions()),
@@ -79,7 +93,13 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 2. Default Working Availabilities (Sun to Thu: 10:00 AM - 06:00 PM)
+        // Call other seeders
+        $this->call([
+            SessionPlanSeeder::class,
+            DoctorProfileSeeder::class,
+        ]);
+
+        // Default Working Availabilities (Sun to Thu: 10:00 AM - 06:00 PM)
         $workingDays = [0, 1, 2, 3, 4]; // Sunday to Thursday
         foreach ($workingDays as $day) {
             DoctorAvailability::firstOrCreate(

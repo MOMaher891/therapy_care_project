@@ -75,7 +75,26 @@ class DoctorAvailabilityResource extends Resource
                             ->label('وقت نهاية الفترة (End Time)')
                             ->required()
                             ->seconds(false)
-                            ->after('start_time'),
+                            ->rules([
+                                fn ($get) => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                    $startTime = $get('start_time');
+                                    if (! $startTime || ! $value) {
+                                        return;
+                                    }
+                                    if ($startTime === $value) {
+                                        $fail('وقت النهاية لا يمكن أن يكون نفس وقت البدء.');
+                                        return;
+                                    }
+                                    $start = \Carbon\Carbon::parse($startTime);
+                                    $end = \Carbon\Carbon::parse($value);
+                                    if ($end->lessThan($start)) {
+                                        $durationHours = $start->diffInMinutes($end->copy()->addDay()) / 60;
+                                        if ($durationHours > 16) {
+                                            $fail('وقت الانتهاء يجب أن يكون بعد وقت البدء.');
+                                        }
+                                    }
+                                },
+                            ]),
 
                         Forms\Components\TextInput::make('session_duration_minutes')
                             ->label('مدة الجلسة (بالدقائق)')

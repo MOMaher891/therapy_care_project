@@ -9,22 +9,24 @@ class DoctorProfileSeeder extends Seeder
 {
     public function run(): void
     {
-        $users = User::all();
-        if ($users->isEmpty()) {
-            return;
+        $doctor = User::where('email', 'doctor@therapycare.com')->first();
+        if (! $doctor) {
+            $doctor = User::where('role', User::ROLE_DOCTOR)->first();
         }
 
-        foreach ($users as $user) {
-            $user->update([
-                'name' => 'د/ شيماء سليم',
-                'title' => 'كاتبة ومعالجة نفسية',
-                'specialty' => 'متخصصة في علاج الاضطرابات النفسية وصدمات التعلق والطفولة والاستشارات الأسرية والزواجية',
+        if ($doctor) {
+            $doctor->update([
+                'name' => 'د. شيماء سليم',
+                'title' => 'استشاري الطب النفسي وعلاج الإدمان',
+                'specialty' => 'العلاج المعرفي السلوكي، القلق، الاكتئاب، والاستشارات النفسية',
                 'academic_degree' => 'خريجة كلية الآداب - قسم علم النفس',
                 'experience_years' => 5,
                 'doctor_quote' => 'نؤمن بأن كل إنسان يمتلك القدرة على التعافي والتجاوز عندما تتوافر له البيئة الآمنة، والأدوات العلمية الدقيقة لفهم أفكاره ومشاعره دون خوف أو خجل.',
-                'bio' => 'معالجة نفسية خبرة خمس سنوات في مجال العلاج النفسي لعلاج الاضطرابات النفسية مثل القلق والاكتئاب واضطراب البوردرلاين واضطراب كرب ما بعد الصدمة (PTSD). تجيد التعامل مع صدمات التعلق وصدمات الطفولة والعمل على حل المشكلات الأسرية والزواجية.',
+                'bio' => 'معالجة نفسية واستشارية متخصصة بخبرة تمتد لأكثر من 5 سنوات في مجال العلاج النفسي والدعم الإكلينيكي وعلاج اضطرابات القلق، الاكتئاب، وصدمات التعلق والطفولة وبناء التوازن النفسي والأسري.',
                 'avatar_url' => 'doctor/avatars/01M3N38S6MD77Q0QE91D6NPCFH.jpg',
-                'whatsapp' => '01000000000',
+                'phone' => '01011520950',
+                'whatsapp' => '01011520950',
+                'clinic_address' => 'الدقي - 15 شارع مصدق - الجيزة',
                 'social_facebook' => 'https://facebook.com',
                 'social_instagram' => 'https://instagram.com',
                 'social_linkedin' => 'https://linkedin.com',

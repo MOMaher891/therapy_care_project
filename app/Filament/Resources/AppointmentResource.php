@@ -125,7 +125,26 @@ class AppointmentResource extends Resource
                             ->label('وقت الانتهاء (End Time)')
                             ->required()
                             ->seconds(false)
-                            ->after('start_time'),
+                            ->rules([
+                                fn ($get) => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                    $startTime = $get('start_time');
+                                    if (! $startTime || ! $value) {
+                                        return;
+                                    }
+                                    if ($startTime === $value) {
+                                        $fail('وقت الانتهاء لا يمكن أن يكون نفس وقت البدء.');
+                                        return;
+                                    }
+                                    $start = Carbon::parse($startTime);
+                                    $end = Carbon::parse($value);
+                                    if ($end->lessThan($start)) {
+                                        $durationHours = $start->diffInMinutes($end->copy()->addDay()) / 60;
+                                        if ($durationHours > 12) {
+                                            $fail('وقت الانتهاء يجب أن يكون بعد وقت البدء.');
+                                        }
+                                    }
+                                },
+                            ]),
 
                         Forms\Components\Select::make('status')
                             ->label('حالة الحجز (Status)')
